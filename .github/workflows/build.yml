@@ -54,9 +54,9 @@ jobs:
       # Hermes is built from source where it is not prebuilt, which is slow
       - uses: actions/cache@v4
         with:
-          path: .deps
-          key: deps-${{ matrix.name }}-${{ hashFiles('tools/cmake/Findbureau.cmake', 'tools/hermes.ts') }}
-          restore-keys: deps-${{ matrix.name }}-
+          path: .deps/bureau/third_party/hermes
+          key: hermes-${{ matrix.name }}-${{ hashFiles('tools/cmake/Findbureau.cmake', 'tools/hermes.ts') }}
+          restore-keys: hermes-${{ matrix.name }}-
       - run: deno run build
         env:
           # one game for both kinds of Mac
@@ -81,9 +81,9 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y ninja-build
       - uses: actions/cache@v4
         with:
-          path: .deps
-          key: deps-web-${{ hashFiles('tools/cmake/Findbureau.cmake', 'tools/hermes.ts') }}
-          restore-keys: deps-web-
+          path: .deps/bureau/third_party/hermes
+          key: hermes-web-${{ hashFiles('tools/cmake/Findbureau.cmake', 'tools/hermes.ts') }}
+          restore-keys: hermes-web-
       - run: deno run build:web
       - uses: actions/upload-pages-artifact@v3
         with: { path: build/web/site }
@@ -117,9 +117,9 @@ jobs:
       - run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'ndk;27.2.12479018' 'cmake;3.31.6' > /dev/null
       - uses: actions/cache@v4
         with:
-          path: .deps
-          key: deps-android-${{ hashFiles('tools/cmake/Findbureau.cmake', 'tools/hermes.ts') }}
-          restore-keys: deps-android-
+          path: .deps/bureau/third_party/hermes
+          key: hermes-android-${{ hashFiles('tools/cmake/Findbureau.cmake', 'tools/hermes.ts') }}
+          restore-keys: hermes-android-
       # without it each build has a key of its own, and a phone does not update a game to one with another key
       - name: Get the key that signs the game
         env:

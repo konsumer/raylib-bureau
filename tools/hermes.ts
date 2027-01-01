@@ -68,7 +68,6 @@ async function web(toolchain: string) {
   // threads, for the UI's own, and the browser's exceptions, which JSI throws. tools/cmake/platform.cmake has the same ones
   const flags = '-pthread -fwasm-exceptions -sSUPPORT_LONGJMP=wasm'
   const configure = [
-    `-DCMAKE_TOOLCHAIN_FILE=${toolchain}`,
     '-DCMAKE_BUILD_TYPE=Release',
     `-DCMAKE_C_FLAGS=${flags}`,
     // Hermes has stubs where emscripten needs Unicode. 99 is none of its own, so src/lib/web/unicode.cpp is linked
@@ -95,7 +94,7 @@ endif()
 `
     )
     const source = join(dir, pin.source.unpack, `hermes-${pin.commit}`)
-    await run('cmake', '-G', 'Ninja', '-S', source, '-B', build, ...configure)
+    await run('cmake', '-G', 'Ninja', '-S', source, '-B', build, `-DCMAKE_TOOLCHAIN_FILE=${toolchain}`, ...configure)
     await run('cmake', '--build', build, '--target', 'hermesvmlean_a')
   })
 }

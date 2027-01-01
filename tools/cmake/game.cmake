@@ -45,10 +45,10 @@ function(add_game_assets)
   add_custom_target(game_assets ALL
     COMMAND ${CMAKE_COMMAND} -E make_directory "${GAME_DIR}/assets/fonts"
     COMMAND ${CMAKE_COMMAND} -E copy_if_different ${fonts} "${GAME_DIR}/assets/fonts"
-    COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different "${theirs}/bureau" "${GAME_DIR}/assets/bureau"
-    COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different "${theirs}/icons" "${GAME_DIR}/assets/icons"
-    COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different "${theirs}/keyboards" "${GAME_DIR}/assets/keyboards"
-    COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different "${CMAKE_SOURCE_DIR}/src/assets" "${GAME_DIR}/assets"
+    COMMAND ${CMAKE_COMMAND} -E copy_directory "${theirs}/bureau" "${GAME_DIR}/assets/bureau"
+    COMMAND ${CMAKE_COMMAND} -E copy_directory "${theirs}/icons" "${GAME_DIR}/assets/icons"
+    COMMAND ${CMAKE_COMMAND} -E copy_directory "${theirs}/keyboards" "${GAME_DIR}/assets/keyboards"
+    COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_SOURCE_DIR}/src/assets" "${GAME_DIR}/assets"
     COMMENT "Copying the assets"
     VERBATIM)
 endfunction()

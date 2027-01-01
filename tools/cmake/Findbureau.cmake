@@ -45,6 +45,16 @@ if(EXISTS "${bureau_hermes_kept}")
 endif()
 file(WRITE "${bureau_stamp}" "${BUREAU_VERSION}")
 
+# Bureau builds for Linux on x64. All of that works on arm64 (like a Raspberry Pi) too, once it has the name.
+# It has no compiler for it either, so tools/hermes.ts builds that, where the x64 one would be
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR STREQUAL "aarch64")
+  file(READ "${BUREAU_DIR}/third_party/hermes.cmake" bureau_text)
+  if(NOT bureau_text MATCHES "aarch64")
+    string(REPLACE "^(x86_64|amd64|AMD64)$" "^(x86_64|amd64|AMD64|aarch64)$" bureau_text "${bureau_text}")
+    file(WRITE "${BUREAU_DIR}/third_party/hermes.cmake" "${bureau_text}")
+  endif()
+endif()
+
 # Bureau git-clones its own deps. The first declaration wins, so these get the same commits as zips
 foreach(bureau_file third_party/dependencies.cmake CMakeLists.txt)
   file(READ "${BUREAU_DIR}/${bureau_file}" bureau_text)
@@ -127,5 +137,10 @@ if(APPLE)
   list(FILTER bureau_links EXCLUDE REGEX "^-F")
   set_target_properties(bureau_hermes PROPERTIES INTERFACE_LINK_LIBRARIES "${bureau_links}")
   target_link_options(bureau_hermes INTERFACE "-F${BUREAU_HERMES_FRAMEWORKS}")
+endif()
+if(NOT MSVC)
+  # a new compiler's warning about Bureau's code is not a reason to stop your build
+  target_compile_options(bureau_core PRIVATE -Wno-error)
+  target_compile_options(bureau_js PRIVATE -Wno-error)
 endif()
 set(bureau_FOUND TRUE)

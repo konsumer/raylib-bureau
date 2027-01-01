@@ -16,6 +16,9 @@ if(ANDROID)
 elseif(EMSCRIPTEN)
   set(PLATFORM Web CACHE STRING "" FORCE)
   set(OPENGL_VERSION "ES 3.0" CACHE STRING "" FORCE)
+elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64|arm64")
+  # a Raspberry Pi has ES 3.1, but its other OpenGL stops at 3.1
+  set(OPENGL_VERSION "ES 3.0" CACHE STRING "" FORCE)
 endif()
 
 FetchContent_MakeAvailable(raylib)

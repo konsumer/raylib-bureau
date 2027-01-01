@@ -78,11 +78,11 @@ GitHub builds all of them for each pull request. To put the web one on GitHub Pa
 
 ### What you need
 
-[CMake](https://cmake.org/) 3.26, [Ninja](https://ninja-build.org/), [Deno](https://deno.com/), git, and a C++20 compiler.
+[CMake](https://cmake.org/) 3.24, [Ninja](https://ninja-build.org/), [Deno](https://deno.com/), git, and a C++20 compiler.
 
 - **Mac** (Apple silicon or Intel): `xcode-select --install && brew install cmake ninja deno`
-- **Linux** (x64): also ICU, and what raylib's window needs. The list for Ubuntu is in `.github/workflows/build.yml`
-- **Windows** (x64): Visual Studio 2022, and its _x64 Native Tools_ prompt to run the commands in
+- **Linux** (x64, or arm64 like a 64-bit Raspberry Pi): also what raylib's window needs. The list for Debian, Ubuntu and Raspberry Pi OS is in `.github/workflows/build.yml`
+- **Windows** (x64): Visual Studio 2022, and its _x64 Native Tools_ prompt to run the commands in. Also [MSYS2](https://www.msys2.org/), with `pacman -S make` run in its shell
 - **Web**: [emscripten](https://emscripten.org/)
 - **Android**: Java 17 or later, and the SDK with `ndk;27.2.12479018` and `cmake;3.31.6`
 
@@ -100,4 +100,5 @@ CMake gets raylib and Bureau. To move to another version, change it in `tools/cm
 - The web build uses threads, and a browser only allows those with [two headers](https://web.dev/articles/coop-coep). `src/web/coi.js` adds them on a host that can't, like GitHub Pages. Any host needs https.
 - Chinese, Japanese and Korean fonts are 33 MB, so the web and Android leave them out. Add `-DGAME_CJK_FONTS=ON` to have them.
 - On Android, raylib has no keyboard on the screen, so text fields need a real one. It only builds for arm64.
-- Bureau has no iOS for raylib, and does not support Linux on arm64.
+- On Linux with arm64, like a Raspberry Pi 4 or 5, it draws with OpenGL ES 3.0. The first build takes a while there.
+- There is no iOS, because raylib has none.

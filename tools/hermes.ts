@@ -13,6 +13,12 @@ import { buildHermesFromSource } from '../.deps/bureau/tools/build_hermes.ts'
 const [target, ...args] = Deno.args
 const pin = await readPin()
 const dir = join(dirname(PIN_PATH), pin.name, pin.version)
+const isLinuxArm = Deno.build.os === 'linux' && Deno.build.arch === 'aarch64'
+if (isLinuxArm && !pin.compiler.hosts['linux-aarch64']) {
+  // for the rest of Bureau's tools too. linuxArmCompiler() puts one there
+  pin.compiler.hosts['linux-aarch64'] = pin.compiler.hosts['linux-x86_64']!
+  await Deno.writeTextFile(PIN_PATH, JSON.stringify(pin, null, 2))
+}
 const hermesc = compilerPath(pin)
 
 async function run(command: string, ...args: string[]) {
@@ -40,6 +46,19 @@ async function getSource() {
   await Deno.mkdir(dir, { recursive: true })
   await fetchAsset(pin.compiler.urlBase, pin.compiler, dir)
   await fetchAsset(pin.source.urlBase, pin.source, dir)
+}
+
+/** There is no download of the compiler for Linux on arm64, so this builds it over the one for x64. */
+async function linuxArmCompiler() {
+  await getSource()
+  const build = join(dir, 'linux-aarch64-compiler')
+  await once(build, [pin.commit], async () => {
+    const source = join(dir, pin.source.unpack, `hermes-${pin.commit}`)
+    // it compiles, and runs nothing, so it does without ICU
+    await run('cmake', '-G', 'Ninja', '-S', source, '-B', build, '-DCMAKE_BUILD_TYPE=Release', '-DHERMES_UNICODE_LITE=ON', '-DHERMES_ENABLE_TEST_SUITE=OFF')
+    await run('cmake', '--build', build, '--target', 'hermesc', '--parallel', '4')
+    await Deno.copyFile(join(build, 'bin/hermesc'), hermesc)
+  })
 }
 
 async function web(toolchain: string) {
@@ -90,6 +109,7 @@ async function android(ndk: string, minSdk: string) {
   await once(root, [ndk, minSdk], () => buildHermesFromSource(pin, dir, hermesc, { ndk, llvm, abi: 'arm64-v8a', minSdk: Number(minSdk) }))
 }
 
+if (isLinuxArm) await linuxArmCompiler()
 if (target === 'web') await web(args[0]!)
 else if (target === 'android') await android(args[0]!, args[1]!)
 else await fetchHermes()

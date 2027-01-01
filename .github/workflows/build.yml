@@ -20,6 +20,7 @@ jobs:
       matrix:
         include:
           - { name: linux-x64, os: ubuntu-24.04 }
+          - { name: linux-arm64, os: ubuntu-24.04-arm }
           - { name: mac-arm64, os: macos-15 }
           - { name: windows-x64, os: windows-2022 }
     name: ${{ matrix.name }}
@@ -34,10 +35,13 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y ninja-build libicu-dev libgl1-mesa-dev libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libxkbcommon-dev libwayland-dev wayland-protocols libasound2-dev
+          sudo apt-get install -y ninja-build libgl1-mesa-dev libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libxkbcommon-dev libwayland-dev wayland-protocols libasound2-dev
       - name: Get ninja
         if: runner.os == 'macOS'
         run: brew install ninja
+      - name: Get make, for ICU
+        if: runner.os == 'Windows'
+        run: C:\msys64\usr\bin\pacman.exe -Sy --noconfirm --needed make
       # Hermes is built from source where it is not prebuilt, which is slow
       - uses: actions/cache@v4
         with:

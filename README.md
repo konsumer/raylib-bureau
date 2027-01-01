@@ -74,7 +74,18 @@ Add `addScore(points: number): void` to `Functions` in `src/ui/game.ts`, and cal
 | `deno run check`         | Checks the types                                                             |
 | `deno run fmt`           | Formats everything                                                           |
 
-GitHub builds all of them for each pull request. To put the web one on GitHub Pages, set **Settings > Pages > Source** to GitHub Actions, and add a [variable](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-variables) `PAGES` that is `true`.
+GitHub builds all of them for each pull request. To put the web one on GitHub Pages too, set **Settings > Pages > Source** to GitHub Actions. Each push to `main` updates it.
+
+### Release
+
+1. Change `version` in `deno.json`, and push it.
+2. Make a [release](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository) on GitHub.
+
+GitHub builds the game for Mac, Linux, Windows, the web and Android, and adds them to the release. It takes about 15 minutes.
+
+- The web one can go on [itch.io](https://itch.io/) as it is.
+- So that Android can update the game from one release to the next, give GitHub your key once. Keep a copy of that file: `base64 < ~/.android/debug.keystore | gh secret set ANDROID_KEYSTORE`
+- Mac and Windows warn players about a game that is not signed. On a Mac, they allow it in **System Settings > Privacy & Security**.
 
 ### What you need
 

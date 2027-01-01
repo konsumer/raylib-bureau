@@ -1,0 +1,100 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: linux-x64, os: ubuntu-24.04 }
+          - { name: mac-arm64, os: macos-15 }
+          - { name: windows-x64, os: windows-2022 }
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: denoland/setup-deno@v2
+        with: { deno-version: v2.x }
+      - uses: ilammy/msvc-dev-cmd@v1
+        if: runner.os == 'Windows'
+      - name: Get what raylib and Hermes build with
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build libicu-dev libgl1-mesa-dev libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libxkbcommon-dev libwayland-dev wayland-protocols libasound2-dev
+      - name: Get ninja
+        if: runner.os == 'macOS'
+        run: brew install ninja
+      # Hermes is built from source where it is not prebuilt, which is slow
+      - uses: actions/cache@v4
+        with:
+          path: .deps
+          key: deps-${{ matrix.name }}-${{ hashFiles('tools/cmake/*', 'tools/hermes.ts') }}
+      - run: deno run build
+      - run: deno run check
+      # a tar, because a zip loses what is a link or a program
+      - run: tar -czf game-${{ matrix.name }}.tar.gz -C build/native game
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: game-${{ matrix.name }}.tar.gz
+
+  web:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: denoland/setup-deno@v2
+        with: { deno-version: v2.x }
+      - uses: mymindstorm/setup-emsdk@v14
+        with: { version: 6.0.12 }
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build
+      - uses: actions/cache@v4
+        with:
+          path: .deps
+          key: deps-web-${{ hashFiles('tools/cmake/*', 'tools/hermes.ts') }}
+      - run: deno run build:web
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: build/web/site }
+
+  # turn this on in the repo's settings: Pages > Source > GitHub Actions
+  pages:
+    needs: web
+    if: github.ref == 'refs/heads/main' && vars.PAGES == 'true'
+    runs-on: ubuntu-24.04
+    permissions: { pages: write, id-token: write }
+    environment: { name: github-pages, url: '${{ steps.deploy.outputs.page_url }}' }
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deploy
+
+  android:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: denoland/setup-deno@v2
+        with: { deno-version: v2.x }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'ndk;27.2.12479018' 'cmake;3.31.6' > /dev/null
+      - uses: actions/cache@v4
+        with:
+          path: .deps
+          key: deps-android-${{ hashFiles('tools/cmake/*', 'tools/hermes.ts') }}
+      - run: deno run build:android
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: android/app/build/outputs/apk/release/*.apk

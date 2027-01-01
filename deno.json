@@ -1,0 +1,35 @@
+{
+  "version": "0.0.1",
+  "tasks": {
+    "dev": "cmake --preset dev && cmake --build --preset dev && deno run -A --config .deps/bureau/deno.json tools/dev.ts",
+    "build": "cmake --preset native && cmake --build --preset native",
+    "web": "deno task build:web && deno run -A tools/serve.ts",
+    "build:web": "emcmake cmake --preset web && cmake --build --preset web",
+    "build:android": "cd android && ./gradlew assembleRelease",
+    "check": "deno check src && deno check --config .deps/bureau/deno.json tools",
+    "fmt": "deno run -A npm:prettier -w . && clang-format -i src/*.cpp src/lib/*.cpp src/lib/*.h src/lib/web/*.cpp"
+  },
+  "nodeModulesDir": "auto",
+  "lock": false,
+  "imports": {
+    "react": "npm:react@19.3.0",
+    "react-reconciler": "npm:@types/react-reconciler@0.34",
+    "@std/path": "jsr:@std/path@^1",
+    "@std/encoding/hex": "jsr:@std/encoding@^1/hex",
+    "platform": "./.deps/bureau/kit/native_platform.ts",
+    "bureau/host": "./.deps/bureau/kit/primitives/host.ts",
+    "bureau/jsx-runtime": "./.deps/bureau/kit/primitives/jsx-runtime.ts",
+    "bureau/primitives": "./.deps/bureau/kit/primitives/primitives.ts",
+    "bureau/looks": "./.deps/bureau/kit/looks.ts",
+    "bureau/pad_actions": "./.deps/bureau/kit/input/pad_actions.ts",
+    "bureau/kit/": "./.deps/bureau/kit/"
+  },
+  "compilerOptions": {
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "jsx": "react-jsx",
+    "jsxImportSource": "bureau",
+    "lib": ["esnext", "deno.window", "deno.unstable"],
+    "types": ["npm:@types/react@19", "./.deps/bureau/kit/native_runtime.d.ts"]
+  }
+}

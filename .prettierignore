@@ -1,0 +1,7 @@
+.deps
+build
+node_modules
+android
+*.svg
+src/web/shell.html
+.clang-format

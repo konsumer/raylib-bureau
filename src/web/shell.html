@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <link rel="icon" href="data:," />
+    <title>raylib + bureau</title>
+    <style>
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        background: #222034;
+        color: #cbdbfc;
+        font: 16px system-ui, sans-serif;
+      }
+      canvas {
+        display: block;
+        width: 100vw !important;
+        height: 100vh !important;
+        outline: none;
+        touch-action: none;
+      }
+      #status {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-content: center;
+        text-align: center;
+        pointer-events: none;
+      }
+      #status:empty {
+        display: none;
+      }
+    </style>
+    <!-- the UI has its own thread, and threads need two headers that not every host can send -->
+    <script src="coi.js"></script>
+  </head>
+  <body>
+    <canvas id="canvas" tabindex="-1"></canvas>
+    <div id="status">Loading…</div>
+    <script>
+      const status = document.getElementById('status')
+      const canvas = document.getElementById('canvas')
+      canvas.addEventListener('contextmenu', (event) => event.preventDefault())
+      canvas.addEventListener('webglcontextlost', () => (status.textContent = 'The graphics stopped. Reload the page to go on.'))
+      // a browser only gives its clipboard to this event
+      window.addEventListener('paste', (event) => {
+        const text = stringToNewUTF8(event.clipboardData.getData('text/plain'))
+        Module._game_paste(text)
+        Module._free(text)
+      })
+      // emscripten's GLFW takes every key. This one has to reach the browser, or there is no paste event
+      window.addEventListener(
+        'keydown',
+        (event) => {
+          if ((event.ctrlKey || event.metaKey) && event.code === 'KeyV') event.stopImmediatePropagation()
+        },
+        true
+      )
+      var Module = {
+        canvas,
+        setStatus (text) {
+          status.textContent = text.replace(/\((\d+)\/(\d+)\)/, (_, done, all) => `${Math.round((done / all) * 100)}%`)
+        },
+        onAbort () {
+          status.textContent = 'The game crashed. The browser\'s console says more.'
+        }
+      }
+    </script>
+    <template id="game">{{{ SCRIPT }}}</template>
+    <script>
+      if (window.crossOriginIsolated) {
+        const script = document.createElement('script')
+        script.src = document.getElementById('game').content.querySelector('script').getAttribute('src')
+        document.body.append(script)
+      } else {
+        // coi.js is about to reload the page, unless it can't help
+        setTimeout(() => (status.textContent = 'This needs https, and a server that sends COOP and COEP headers.'), 5000)
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,12 @@
+/.deps
+/build
+node_modules
+/deno.lock
+/android/.gradle
+/android/build
+/android/app/build
+/android/app/.cxx
+/android/local.properties
+.DS_Store
+.cache
+compile_commands.json

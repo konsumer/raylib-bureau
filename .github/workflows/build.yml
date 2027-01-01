@@ -3,7 +3,9 @@ name: build
 on:
   push:
     branches: [main]
+    paths-ignore: ['**.md']
   pull_request:
+    paths-ignore: ['**.md']
   workflow_dispatch:
   # the games are added to a release, when you publish one
   release:
@@ -11,7 +13,8 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # a build that is cancelled saves no cache, so the ones of main finish
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -52,7 +55,8 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: .deps
-          key: deps-${{ matrix.name }}-${{ hashFiles('tools/cmake/*', 'tools/hermes.ts') }}
+          key: deps-${{ matrix.name }}-${{ hashFiles('tools/cmake/Findbureau.cmake', 'tools/hermes.ts') }}
+          restore-keys: deps-${{ matrix.name }}-
       - run: deno run build
         env:
           # one game for both kinds of Mac
@@ -78,7 +82,8 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: .deps
-          key: deps-web-${{ hashFiles('tools/cmake/*', 'tools/hermes.ts') }}
+          key: deps-web-${{ hashFiles('tools/cmake/Findbureau.cmake', 'tools/hermes.ts') }}
+          restore-keys: deps-web-
       - run: deno run build:web
       - uses: actions/upload-pages-artifact@v3
         with: { path: build/web/site }
@@ -113,7 +118,8 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: .deps
-          key: deps-android-${{ hashFiles('tools/cmake/*', 'tools/hermes.ts') }}
+          key: deps-android-${{ hashFiles('tools/cmake/Findbureau.cmake', 'tools/hermes.ts') }}
+          restore-keys: deps-android-
       # without it each build has a key of its own, and a phone does not update a game to one with another key
       - name: Get the key that signs the game
         env:
